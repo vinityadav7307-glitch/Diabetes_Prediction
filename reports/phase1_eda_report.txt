@@ -1,0 +1,217 @@
+
+======================================================================
+1. STRUCTURE
+======================================================================
+Shape: (125234, 10)
+gender                     str
+age                    float64
+hypertension             int64
+heart_disease            int64
+smoking_history            str
+bmi                    float64
+HbA1c_level            float64
+blood_glucose_level      int64
+diabetes                 int64
+is_synthetic             int64
+
+Head:
+   gender   age  hypertension  heart_disease smoking_history    bmi  HbA1c_level  blood_glucose_level  diabetes  is_synthetic
+0  Female  21.0             0              0         current  30.36          5.0                  155         0             0
+1  Female  54.0             0              0           never  30.20          5.8                   85         0             0
+2  Female  56.0             0              0     not current  25.50          5.7                  160         0             0
+3  Female  57.0             0              0          former  26.89          6.5                  280         1             1
+4  Female  80.0             0              0         No Info  31.29          5.0                  100         0             0
+
+Missing values per column:
+gender                 0
+age                    0
+hypertension           0
+heart_disease          0
+smoking_history        0
+bmi                    0
+HbA1c_level            0
+blood_glucose_level    0
+diabetes               0
+is_synthetic           0
+
+======================================================================
+2. DUPLICATES
+======================================================================
+Duplicate rows (keep first): 1049
+Duplicates by is_synthetic:
+is_synthetic
+1    1049
+Rows identical on all features but differing only in is_synthetic: 1753
+
+======================================================================
+3. is_synthetic AND LEAKAGE CHECK
+======================================================================
+Counts by is_synthetic:
+is_synthetic
+0    96146
+1    29088
+
+Crosstab is_synthetic x diabetes:
+diabetes          0      1
+is_synthetic              
+0             87664   8482
+1                 0  29088
+
+Diabetes rate among synthetic rows: 1.0000
+=> is_synthetic perfectly predicts class 1 when it equals 1: using it as a feature is label leakage. It must be excluded from model inputs.
+
+Original rows: 96,146 | Synthetic rows: 29,088
+Overall diabetes rate (all rows): 0.3000
+Diabetes rate (original only):  0.0882
+=> Pooled data overstates prevalence; real-world evaluation must use original-only rows.
+
+======================================================================
+4. CLASS BALANCE
+======================================================================
+All rows:
+diabetes
+0    87664
+1    37570
+
+Original only:
+diabetes
+0    87664
+1     8482
+
+======================================================================
+5. NUMERIC SUMMARY (all vs original vs synthetic)
+======================================================================
+All:
+                        count        mean        std    min     25%     50%     75%     max
+age                  125234.0   46.272644  22.396735   0.08   29.00   49.00   64.00   80.00
+bmi                  125234.0   28.397838   7.176285  10.01   24.51   27.32   31.46   95.69
+HbA1c_level          125234.0    5.857456   1.224243   3.50    5.00    6.00    6.50    9.00
+blood_glucose_level  125234.0  151.196648  51.337469  80.00  126.00  145.00  160.00  300.00
+
+Original:
+                       count        mean        std    min    25%     50%     75%     max
+age                  96146.0   41.794326  22.462948   0.08   24.0   43.00   59.00   80.00
+bmi                  96146.0   27.321461   6.767716  10.01   23.4   27.32   29.86   95.69
+HbA1c_level          96146.0    5.532609   1.073232   3.50    4.8    5.80    6.20    9.00
+blood_glucose_level  96146.0  138.218231  40.909771  80.00  100.0  140.00  159.00  300.00
+
+Synthetic:
+                       count        mean        std     min     25%     50%     75%     max
+age                  29088.0   61.075048  14.366700    4.00   53.00   62.00   72.00   80.00
+bmi                  29088.0   31.955638   7.337855   11.99   27.32   30.02   35.76   82.82
+HbA1c_level          29088.0    6.931192   1.069517    5.70    6.10    6.60    7.50    9.00
+blood_glucose_level  29088.0  194.094850  58.464659  126.00  144.00  160.00  240.00  300.00
+
+======================================================================
+6. CATEGORICAL SUMMARY
+======================================================================
+
+gender (all rows):
+gender
+Female    71360
+Male      53856
+Other        18
+gender diabetes rate, original only:
+gender
+Female    0.0792
+Male      0.1010
+Other     0.0000
+
+smoking_history (all rows):
+smoking_history
+never          45803
+No Info        37911
+former         14813
+current        12375
+not current     8724
+ever            5608
+smoking_history diabetes rate, original only:
+smoking_history
+No Info        0.0439
+current        0.1031
+ever           0.1181
+former         0.1710
+never          0.0970
+not current    0.1084
+
+hypertension (all rows):
+hypertension
+0    110619
+1     14615
+hypertension diabetes rate, original only:
+hypertension
+0    0.0721
+1    0.2796
+
+heart_disease (all rows):
+heart_disease
+0    116980
+1      8254
+heart_disease diabetes rate, original only:
+heart_disease
+0    0.0782
+1    0.3230
+
+======================================================================
+7. DATA QUALITY CHECKS
+======================================================================
+Age < 1: 910 | age > 100: 0 | non-integer ages: 2013
+BMI < 12: 84 | BMI > 60: 216 | BMI == 27.32 (common imputed value?): 25227
+HbA1c < 4: 7319 | HbA1c > 9: 0
+Glucose < 70: 0 | > 300: 0
+Gender categories: ['Female', 'Male', 'Other']
+smoking_history 'No Info' share (original): 0.342 | (synthetic): 0.173
+Unique value counts:
+age                     102
+bmi                    4681
+HbA1c_level              39
+blood_glucose_level     162
+
+Clinical context (ADA): HbA1c >= 6.5% or fasting glucose >= 126 mg/dL suggests diabetes. HbA1c and glucose are therefore near-definitional predictors, so very high scores are expected; check how deterministic they are below.
+
+======================================================================
+8. HbA1c AND GLUCOSE SEPARABILITY (original only)
+======================================================================
+Median by class:
+          HbA1c_level  blood_glucose_level     bmi   age
+diabetes                                                
+0                 5.8                140.0  27.320  40.0
+1                 6.6                160.0  29.985  62.0
+
+Simple rule (HbA1c>=6.5 OR glucose>=126) vs target, original only:
+diabetes      0     1
+rule                 
+0         22364     0
+1         65300  8482
+
+======================================================================
+9. CORRELATIONS (original only, numeric + binary)
+======================================================================
+                       age    bmi  HbA1c_level  blood_glucose_level  hypertension  heart_disease  diabetes
+age                  1.000  0.345        0.107                0.114         0.257          0.238     0.265
+bmi                  0.345  1.000        0.084                0.093         0.148          0.061     0.215
+HbA1c_level          0.107  0.084        1.000                0.172         0.081          0.068     0.406
+blood_glucose_level  0.114  0.093        0.172                1.000         0.085          0.071     0.424
+hypertension         0.257  0.148        0.081                0.085         1.000          0.120     0.196
+heart_disease        0.238  0.061        0.068                0.071         0.120          1.000     0.171
+diabetes             0.265  0.215        0.406                0.424         0.196          0.171     1.000
+
+Diabetes rate by age band (original only):
+                  mean  count
+age                          
+(-0.001, 18.0]  0.0052  17820
+(18.0, 30.0]    0.0143  14598
+(30.0, 45.0]    0.0470  19388
+(45.0, 60.0]    0.1179  21735
+(60.0, 75.0]    0.2095  14953
+(75.0, 100.0]   0.2057   7652
+
+======================================================================
+10. PHASE 1 FINDINGS TO CARRY FORWARD
+======================================================================
+- Never use is_synthetic as a feature (label leakage).
+- Drop duplicates before splitting (Phase 2).
+- Build an original-only stratified holdout; synthetic rows only in training (Phase 3).
+- Compare: original-only training vs original + synthetic training (Phase 4).
+- Pooled prevalence is inflated by synthetic positives; report original-only metrics.
+- Review odd categories (gender 'Other', smoking 'No Info') and BMI/age quirks above.

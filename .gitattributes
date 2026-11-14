@@ -1,0 +1,7 @@
+# The model card stores a SHA-256 of the model file. Any line-ending or text conversion
+# would change the bytes and make loading fail, so treat model files as binary.
+*.joblib binary
+*.png binary
+*.csv text eol=lf
+*.json text eol=lf
+*.py text eol=lf

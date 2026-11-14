@@ -1,0 +1,29 @@
+{
+  "seed": 42,
+  "splits": {
+    "original_train": {
+      "rows": 67288,
+      "positives": 5938,
+      "prevalence": 0.0882,
+      "synthetic_rows": 0
+    },
+    "original_val": {
+      "rows": 14420,
+      "positives": 1272,
+      "prevalence": 0.0882,
+      "synthetic_rows": 0
+    },
+    "original_test": {
+      "rows": 14420,
+      "positives": 1272,
+      "prevalence": 0.0882,
+      "synthetic_rows": 0
+    },
+    "synthetic_pool": {
+      "rows": 27004,
+      "positives": 27004,
+      "prevalence": 1.0,
+      "synthetic_rows": 27004
+    }
+  }
+}

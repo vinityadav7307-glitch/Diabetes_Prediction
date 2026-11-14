@@ -1,0 +1,33 @@
+{
+  "raw": {
+    "rows": 125234,
+    "original": 96146,
+    "synthetic": 29088,
+    "positives": 37570
+  },
+  "dropped_gender_other": {
+    "rows": 18,
+    "original": 18,
+    "synthetic": 0,
+    "positives": 0
+  },
+  "dropped_duplicates": {
+    "rows": 2084,
+    "original": 0,
+    "synthetic": 2084,
+    "positives": 2084
+  },
+  "soft_flags_kept": {
+    "age < 1 year (valid infants, kept)": 910,
+    "bmi < 12 (very low, kept)": 84,
+    "bmi > 60 (very high, kept)": 216,
+    "bmi == 27.32 (likely imputed, kept)": 23714,
+    "smoking_history == 'No Info' (kept as its own category)": 37295
+  },
+  "clean": {
+    "rows": 123132,
+    "original": 96128,
+    "synthetic": 27004,
+    "positives": 35486
+  }
+}

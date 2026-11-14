@@ -1,0 +1,68 @@
+Clean data: 123,132 | original: 96,128 | synthetic: 27,004
+Feature combinations (original) with BOTH labels: 91 (irreducible label noise limits achievable accuracy)
+
+Split summary:
+  original_train  rows= 67,288  positives= 5,938  prevalence=0.0882  synthetic=0
+  original_val    rows= 14,420  positives= 1,272  prevalence=0.0882  synthetic=0
+  original_test   rows= 14,420  positives= 1,272  prevalence=0.0882  synthetic=0
+  synthetic_pool  rows= 27,004  positives=27,004  prevalence=1.0000  synthetic=27,004
+
+Leakage checks:
+  identical rows shared by original_train and original_val: 0
+  identical rows shared by original_train and original_test: 0
+  identical rows shared by original_val and original_test: 0
+  identical rows shared by original_test and synthetic_pool: 0
+  identical rows shared by original_val and synthetic_pool: 0
+  validation and test contain 0 synthetic rows: OK
+
+Training variants (built in Phase 4):
+  A) original_train only            : 67,288 rows
+  B) original_train + synthetic_pool: 94,292 rows (prevalence 0.3494)
+
+Test set subgroup sizes (rows / positives):
+        count  sum
+gender            
+Female   8419  651
+Male     6001  621
+                count  sum
+age                       
+(-0.001, 18.0]   2594   11
+(18.0, 30.0]     2199   35
+(30.0, 45.0]     2812  123
+(45.0, 60.0]     3407  387
+(60.0, 75.0]     2256  486
+(75.0, 100.0]    1152  230
+
+Engineered features vs diabetes rate (original_train only):
+
+bmi_imputed:
+             count    mean
+bmi_imputed               
+0            52124  0.0935
+1            15164  0.0702
+
+hba1c_ge_6_5:
+              count    mean
+hba1c_ge_6_5               
+0             53242  0.0437
+1             14046  0.2572
+
+glucose_ge_200:
+                count    mean
+glucose_ge_200               
+0               59885  0.0534
+1                7403  0.3700
+
+bmi_category:
+              count    mean
+bmi_category               
+normal        15502  0.0385
+obese         16531  0.1794
+overweight    29325  0.0793
+underweight    5930  0.0083
+
+Pipeline fit on original_train only (not saved; refit in Phase 4):
+  engineer=False: train (67288, 13), val (14420, 13)
+    columns: ['age', 'bmi', 'HbA1c_level', 'blood_glucose_level', 'hypertension', 'heart_disease', 'gender_Male', 'smoking_history_No Info', 'smoking_history_current', 'smoking_history_ever', 'smoking_history_former', 'smoking_history_never', 'smoking_history_not current']
+  engineer=True: train (67288, 20), val (14420, 20)
+    columns: ['age', 'bmi', 'HbA1c_level', 'blood_glucose_level', 'hypertension', 'heart_disease', 'bmi_imputed', 'hba1c_ge_6_5', 'glucose_ge_200', 'gender_Male', 'smoking_history_No Info', 'smoking_history_current', 'smoking_history_ever', 'smoking_history_former', 'smoking_history_never', 'smoking_history_not current', 'bmi_category_normal', 'bmi_category_obese', 'bmi_category_overweight', 'bmi_category_underweight']

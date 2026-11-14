@@ -1,0 +1,396 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Diabetes Risk Prediction API",
+    "description": "Educational diabetes risk-estimation service. **Educational risk-prediction tool only; not a medical diagnostic system and not clinically validated. Probabilities are calibrated to a single, partly synthetic dataset (about 8.8% diabetes prevalence among original records) and may not reflect any real population. Talk to a qualified healthcare professional about your health.**",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "service"
+        ],
+        "summary": "Liveness and model status",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/model-info": {
+      "get": {
+        "tags": [
+          "service"
+        ],
+        "summary": "Model card: schema, metrics, limitations",
+        "operationId": "model_info_model_info_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/predict": {
+      "post": {
+        "tags": [
+          "prediction"
+        ],
+        "summary": "Estimate diabetes risk for one patient",
+        "operationId": "predict_predict_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatientInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/predict/batch": {
+      "post": {
+        "tags": [
+          "prediction"
+        ],
+        "summary": "Estimate risk for up to 100 patients",
+        "operationId": "predict_batch_predict_batch_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BatchRequest": {
+        "properties": {
+          "patients": {
+            "items": {
+              "$ref": "#/components/schemas/PatientInput"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Patients"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "patients"
+        ],
+        "title": "BatchRequest"
+      },
+      "BatchResponse": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "predictions": {
+            "items": {
+              "$ref": "#/components/schemas/PredictionResponse"
+            },
+            "type": "array",
+            "title": "Predictions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "count",
+          "predictions"
+        ],
+        "title": "BatchResponse"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "PatientInput": {
+        "properties": {
+          "gender": {
+            "type": "string",
+            "enum": [
+              "Female",
+              "Male"
+            ],
+            "title": "Gender",
+            "description": "Only Female and Male are supported."
+          },
+          "age": {
+            "type": "number",
+            "maximum": 120.0,
+            "minimum": 0.0,
+            "title": "Age",
+            "description": "Age in years."
+          },
+          "hypertension": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ],
+            "title": "Hypertension",
+            "description": "1 if the patient has hypertension."
+          },
+          "heart_disease": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ],
+            "title": "Heart Disease",
+            "description": "1 if the patient has heart disease."
+          },
+          "smoking_history": {
+            "type": "string",
+            "enum": [
+              "No Info",
+              "current",
+              "ever",
+              "former",
+              "never",
+              "not current"
+            ],
+            "title": "Smoking History"
+          },
+          "bmi": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 10.0,
+            "title": "Bmi",
+            "description": "Body mass index (kg/m^2)."
+          },
+          "HbA1c_level": {
+            "type": "number",
+            "maximum": 15.0,
+            "minimum": 3.0,
+            "title": "Hba1C Level",
+            "description": "HbA1c (%)."
+          },
+          "blood_glucose_level": {
+            "type": "number",
+            "maximum": 600.0,
+            "minimum": 50.0,
+            "title": "Blood Glucose Level",
+            "description": "Blood glucose (mg/dL)."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "gender",
+          "age",
+          "hypertension",
+          "heart_disease",
+          "smoking_history",
+          "bmi",
+          "HbA1c_level",
+          "blood_glucose_level"
+        ],
+        "title": "PatientInput",
+        "description": "One patient. Unknown fields are rejected.",
+        "examples": [
+          {
+            "HbA1c_level": 6.8,
+            "age": 62,
+            "blood_glucose_level": 200,
+            "bmi": 32.8,
+            "gender": "Male",
+            "heart_disease": 0,
+            "hypertension": 1,
+            "smoking_history": "former"
+          }
+        ]
+      },
+      "PredictionResponse": {
+        "properties": {
+          "risk_probability": {
+            "type": "number",
+            "title": "Risk Probability",
+            "description": "Calibrated probability of diabetes (0-1)."
+          },
+          "risk_percent": {
+            "type": "number",
+            "title": "Risk Percent",
+            "description": "risk_probability x 100, rounded to 1 decimal."
+          },
+          "risk_display": {
+            "type": "string",
+            "title": "Risk Display",
+            "description": "Display string that never implies certainty, e.g. \"12.3%\", \"<0.1%\" or \">99.9%\"."
+          },
+          "risk_level": {
+            "type": "string",
+            "enum": [
+              "low",
+              "moderate",
+              "high",
+              "very_high"
+            ],
+            "title": "Risk Level"
+          },
+          "above_threshold": {
+            "type": "boolean",
+            "title": "Above Threshold",
+            "description": "True if risk_probability >= decision_threshold."
+          },
+          "decision_threshold": {
+            "type": "number",
+            "title": "Decision Threshold"
+          },
+          "interpretation": {
+            "type": "string",
+            "title": "Interpretation"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings",
+            "description": "Non-fatal notes, e.g. inputs outside training range."
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "risk_probability",
+          "risk_percent",
+          "risk_display",
+          "risk_level",
+          "above_threshold",
+          "decision_threshold",
+          "interpretation",
+          "warnings",
+          "model_version",
+          "disclaimer"
+        ],
+        "title": "PredictionResponse"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

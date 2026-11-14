@@ -1,0 +1,100 @@
+{
+  "lower_risk_young": {
+    "input": {
+      "gender": "Female",
+      "age": 25,
+      "hypertension": 0,
+      "heart_disease": 0,
+      "smoking_history": "never",
+      "bmi": 22.5,
+      "HbA1c_level": 5.0,
+      "blood_glucose_level": 90
+    },
+    "output": {
+      "risk_probability": 0.0001,
+      "risk_percent": 0.0,
+      "risk_band": "lower",
+      "flagged": false,
+      "threshold": 0.1129,
+      "interpretation": "Below the screening threshold used by this model. This does not rule out diabetes.",
+      "warnings": [],
+      "model_version": "1.0.0",
+      "disclaimer": "Educational risk-prediction tool, not a medical diagnostic system. The result is a statistical estimate from one partly synthetic dataset and is not a diagnosis. Only a healthcare professional can diagnose diabetes, using laboratory tests.",
+      "note": "Probabilities are calibrated to a dataset with roughly 8.8% diabetes prevalence and may not match any real population."
+    }
+  },
+  "borderline_middle_aged": {
+    "input": {
+      "gender": "Male",
+      "age": 52,
+      "hypertension": 0,
+      "heart_disease": 0,
+      "smoking_history": "former",
+      "bmi": 29.8,
+      "HbA1c_level": 6.1,
+      "blood_glucose_level": 145
+    },
+    "output": {
+      "risk_probability": 0.0489,
+      "risk_percent": 4.9,
+      "risk_band": "lower",
+      "flagged": false,
+      "threshold": 0.1129,
+      "interpretation": "Below the screening threshold used by this model. This does not rule out diabetes.",
+      "warnings": [],
+      "model_version": "1.0.0",
+      "disclaimer": "Educational risk-prediction tool, not a medical diagnostic system. The result is a statistical estimate from one partly synthetic dataset and is not a diagnosis. Only a healthcare professional can diagnose diabetes, using laboratory tests.",
+      "note": "Probabilities are calibrated to a dataset with roughly 8.8% diabetes prevalence and may not match any real population."
+    }
+  },
+  "high_risk_older": {
+    "input": {
+      "gender": "Male",
+      "age": 67,
+      "hypertension": 1,
+      "heart_disease": 1,
+      "smoking_history": "current",
+      "bmi": 34.2,
+      "HbA1c_level": 7.8,
+      "blood_glucose_level": 240
+    },
+    "output": {
+      "risk_probability": 1.0,
+      "risk_percent": 100.0,
+      "risk_band": "high",
+      "flagged": true,
+      "threshold": 0.1129,
+      "interpretation": "Well above the screening threshold. Please seek laboratory testing and advice from a healthcare professional. This is not a diagnosis.",
+      "warnings": [],
+      "model_version": "1.0.0",
+      "disclaimer": "Educational risk-prediction tool, not a medical diagnostic system. The result is a statistical estimate from one partly synthetic dataset and is not a diagnosis. Only a healthcare professional can diagnose diabetes, using laboratory tests.",
+      "note": "Probabilities are calibrated to a dataset with roughly 8.8% diabetes prevalence and may not match any real population."
+    }
+  },
+  "outside_training_range": {
+    "input": {
+      "gender": "female",
+      "age": 95,
+      "hypertension": 1,
+      "heart_disease": 0,
+      "smoking_history": "No_Info",
+      "bmi": 24,
+      "HbA1c_level": 5.4,
+      "blood_glucose_level": 110
+    },
+    "output": {
+      "risk_probability": 0.0001,
+      "risk_percent": 0.0,
+      "risk_band": "lower",
+      "flagged": false,
+      "threshold": 0.1129,
+      "interpretation": "Below the screening threshold used by this model. This does not rule out diabetes.",
+      "warnings": [
+        "age=95 is outside the range seen in training (0.08 to 80 years); the estimate may be unreliable."
+      ],
+      "model_version": "1.0.0",
+      "disclaimer": "Educational risk-prediction tool, not a medical diagnostic system. The result is a statistical estimate from one partly synthetic dataset and is not a diagnosis. Only a healthcare professional can diagnose diabetes, using laboratory tests.",
+      "note": "Probabilities are calibrated to a dataset with roughly 8.8% diabetes prevalence and may not match any real population."
+    }
+  }
+}

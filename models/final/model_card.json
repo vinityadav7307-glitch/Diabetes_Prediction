@@ -1,0 +1,169 @@
+{
+  "model_name": "diabetes-risk-random-forest-calibrated",
+  "model_version": "1.0.0",
+  "created_at_utc": "2026-11-12T09:37:44+00:00",
+  "algorithm": "RandomForestClassifier on one-hot-encoded base features",
+  "selected_run": "RandomForest__augmented",
+  "hyperparameters": {
+    "model__class_weight": null,
+    "model__max_depth": null,
+    "model__max_features": 1.0,
+    "model__min_samples_leaf": 2,
+    "model__n_estimators": 187
+  },
+  "calibration": "isotonic regression fitted on out-of-fold predictions for original training rows",
+  "decision_threshold": 0.11293634496919917,
+  "threshold_rule": "largest threshold with validation recall >= 0.9 (validation data only)",
+  "input_schema": {
+    "features": [
+      "age",
+      "bmi",
+      "HbA1c_level",
+      "blood_glucose_level",
+      "hypertension",
+      "heart_disease",
+      "gender",
+      "smoking_history"
+    ],
+    "numeric_hard_limits": {
+      "age": [
+        0.0,
+        120.0
+      ],
+      "bmi": [
+        10.0,
+        100.0
+      ],
+      "HbA1c_level": [
+        3.0,
+        15.0
+      ],
+      "blood_glucose_level": [
+        50.0,
+        600.0
+      ]
+    },
+    "training_ranges": {
+      "age": [
+        0.08,
+        80.0
+      ],
+      "bmi": [
+        10.01,
+        95.69
+      ],
+      "HbA1c_level": [
+        3.5,
+        9.0
+      ],
+      "blood_glucose_level": [
+        80.0,
+        300.0
+      ]
+    },
+    "binary_fields": [
+      "hypertension",
+      "heart_disease"
+    ],
+    "gender": [
+      "Female",
+      "Male"
+    ],
+    "smoking_history": [
+      "No Info",
+      "current",
+      "ever",
+      "former",
+      "never",
+      "not current"
+    ]
+  },
+  "training_data": {
+    "original_train_rows": 67288,
+    "synthetic_rows": 27004,
+    "original_prevalence": 0.0882,
+    "training_prevalence_incl_synthetic": 0.3494
+  },
+  "validation_metrics": {
+    "val_pr_auc": 0.922230022777462,
+    "val_roc_auc": 0.986019288391663,
+    "val_brier_cal": 0.018585578844512982,
+    "val_ece_cal": 0.003757966416943599,
+    "recall": 0.9072327044025157,
+    "precision": 0.6534541336353341,
+    "specificity": 0.9534529966534834,
+    "f1": 0.7597103357472021
+  },
+  "test_metrics": {
+    "accuracy": 0.9473647711511789,
+    "precision": 0.6416344561016013,
+    "recall": 0.9135220125786163,
+    "specificity": 0.9506388804380894,
+    "f1": 0.7538112228349011,
+    "roc_auc": 0.9877588874506584,
+    "pr_auc": 0.9250033807557569,
+    "brier": 0.01864908020711951,
+    "ece": 0.00419438332700863,
+    "tp": 1162,
+    "fn": 110,
+    "fp": 649,
+    "tn": 12499,
+    "bootstrap_95ci": {
+      "accuracy": [
+        0.9437222607489597,
+        0.950624133148405
+      ],
+      "precision": [
+        0.6212820867474795,
+        0.6633722779880423
+      ],
+      "recall": [
+        0.8978779620261887,
+        0.9282485470707127
+      ],
+      "specificity": [
+        0.9468638044222726,
+        0.9539327060775201
+      ],
+      "f1": [
+        0.7383003820520793,
+        0.7704497143729426
+      ],
+      "roc_auc": [
+        0.9859037864192489,
+        0.9894964494387126
+      ],
+      "pr_auc": [
+        0.9155591907976979,
+        0.9346072311145022
+      ],
+      "brier": [
+        0.016921645988677347,
+        0.020485390190314236
+      ]
+    }
+  },
+  "intended_use": "Educational demonstration of diabetes risk estimation from 8 routine inputs. Not for diagnosis, treatment or clinical decision-making.",
+  "limitations": [
+    "Single, partly synthetic dataset with imputation artifacts; may not transfer to any real population.",
+    "Glucose appears to be non-fasting, limiting the clinical meaning of that input.",
+    "Probabilities are calibrated to ~8.8% prevalence and underestimate risk by roughly 2-5 points in the 5-40% range on test data.",
+    "Lower recall for younger patients and more false alarms for older patients.",
+    "Only Female and Male genders are supported.",
+    "Not a medical diagnostic system and not clinically validated."
+  ],
+  "library_versions": {
+    "python": "3.13.18",
+    "scikit-learn": "1.9.1",
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "scipy": "1.18.1",
+    "joblib": "1.6.0"
+  },
+  "disclaimer": "Educational risk-prediction tool only; not a medical diagnostic system and not clinically validated. Probabilities are calibrated to a single, partly synthetic dataset (about 8.8% diabetes prevalence among original records) and may not reflect any real population. Talk to a qualified healthcare professional about your health.",
+  "artifact": {
+    "file": "diabetes_risk_model.joblib",
+    "sha256": "d4b21b9330852eb7ddc1ca3fbc1d1a961fd407e1cbef0b2e3a6182a0fe08e530",
+    "size_bytes": 19991590
+  }
+}

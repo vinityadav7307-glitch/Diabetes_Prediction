@@ -1,0 +1,6 @@
+# Optional FastAPI backend (local use only: it has no authentication or rate limiting).
+# Not needed for the Streamlit app or for Streamlit Community Cloud.
+-r requirements.txt
+fastapi==0.162.4
+uvicorn==0.54.0
+pydantic==2.13.5

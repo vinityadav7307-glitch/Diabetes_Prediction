@@ -1,0 +1,25 @@
+Phase 9 coverage report (line coverage, pytest-cov, 2026-11-14)
+Command: python -m pytest tests -q --cov=src --cov=api   then   coverage report --omit="src/phase*"
+Result : 284 passed. Deployed code: 82% overall.
+
+Notes
+- The src/phase1..7 scripts are one-off training steps and are excluded from the table.
+- evaluation.py, model_zoo.py and most of risk_model.py are exercised by the phase scripts at
+  training time, not by the test suite, so they show low coverage here. The exported model
+  that uses risk_model.py is covered by the consistency and inference tests.
+- Servers started by the live tests run in separate processes and are not measured.
+
+Name                    Stmts   Miss  Cover
+-------------------------------------------
+api/__init__.py             0      0   100%
+api/export_openapi.py      10     10     0%
+api/main.py               121      2    98%
+api/middleware.py          41      0   100%
+src/evaluation.py           8      8     0%
+src/features.py            28      7    75%
+src/inference.py          226     27    88%
+src/model_zoo.py           13     13     0%
+src/preprocessing.py       19      4    79%
+src/risk_model.py          36     18    50%
+-------------------------------------------
+TOTAL                     502     89    82%

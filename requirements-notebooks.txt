@@ -1,0 +1,11 @@
+# Everything needed to open and run the notebooks in notebooks/.
+# Install:  pip install -r requirements-notebooks.txt
+# (Python 3.12 or newer. The app's own requirements are included.)
+-r requirements.txt
+matplotlib==3.11.2
+seaborn==0.13.2
+shap==0.54.1
+jupyterlab==4.6.6
+ipykernel==7.4.0
+nbformat==5.11.1
+nbconvert==7.17.2

@@ -1,0 +1,23 @@
+{
+  "artifact": {
+    "file": "diabetes_risk_model.joblib",
+    "sha256": "d4b21b9330852eb7ddc1ca3fbc1d1a961fd407e1cbef0b2e3a6182a0fe08e530",
+    "size_bytes": 19991590
+  },
+  "parity_rows": 14420,
+  "max_abs_diff": 0.0,
+  "labels_identical": true,
+  "validation_pr_auc_from_inference": 0.922230022777462,
+  "latency": {
+    "median_ms": 15.02,
+    "p95_ms": 22.57
+  },
+  "library_versions": {
+    "python": "3.13.18",
+    "scikit-learn": "1.9.1",
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "scipy": "1.18.1",
+    "joblib": "1.6.0"
+  }
+}

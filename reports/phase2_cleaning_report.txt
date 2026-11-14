@@ -1,0 +1,23 @@
+Raw: {'rows': 125234, 'original': 96146, 'synthetic': 29088, 'positives': 37570}
+
+Step 1: whitespace stripped in categorical columns; 0 missing values confirmed.
+
+Step 2: dropping gender == 'Other': {'rows': 18, 'original': 18, 'synthetic': 0, 'positives': 0}
+
+Step 3: dropping duplicates (features + target), originals kept first: {'rows': 2084, 'original': 0, 'synthetic': 2084, 'positives': 2084}
+
+Step 4: hard range and binary checks passed.
+   flag: age < 1 year (valid infants, kept): 910
+   flag: bmi < 12 (very low, kept): 84
+   flag: bmi > 60 (very high, kept): 216
+   flag: bmi == 27.32 (likely imputed, kept): 23714
+   flag: smoking_history == 'No Info' (kept as its own category): 37295
+
+Step 5: saved /home/claude/diabetes_prediction/data/processed/diabetes_clean.csv
+Clean: {'rows': 123132, 'original': 96128, 'synthetic': 27004, 'positives': 35486}
+Original-only prevalence after cleaning: 0.0882
+Pooled prevalence after cleaning:        0.2882
+
+Step 6: pipeline smoke test (sample fit, not saved)
+   output shape: (5000, 13)
+   output columns: ['age', 'bmi', 'HbA1c_level', 'blood_glucose_level', 'hypertension', 'heart_disease', 'gender_Male', 'smoking_history_No Info', 'smoking_history_current', 'smoking_history_ever', 'smoking_history_former', 'smoking_history_never', 'smoking_history_not current']

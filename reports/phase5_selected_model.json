@@ -1,0 +1,28 @@
+{
+  "selected": "RandomForest__augmented",
+  "feature_set": "base (8 raw features)",
+  "selection_rule": "highest validation PR-AUC after calibration",
+  "threshold_rule": "largest threshold with validation recall >= 0.9",
+  "threshold": 0.11293634496919917,
+  "calibrator": "isotonic",
+  "best_params": {
+    "model__class_weight": null,
+    "model__max_depth": null,
+    "model__max_features": 1.0,
+    "model__min_samples_leaf": 2,
+    "model__n_estimators": 187
+  },
+  "validation": {
+    "val_pr_auc": 0.922230022777462,
+    "val_roc_auc": 0.986019288391663,
+    "val_brier_raw": 0.029675500214138693,
+    "val_brier_cal": 0.018585578844512982,
+    "val_ece_raw": 0.045005597537508796,
+    "val_ece_cal": 0.003757966416943599,
+    "recall": 0.9072327044025157,
+    "precision": 0.6534541336353341,
+    "specificity": 0.9534529966534834,
+    "f1": 0.7597103357472021
+  },
+  "disclaimer": "Educational risk-prediction tool, not a medical diagnostic system."
+}

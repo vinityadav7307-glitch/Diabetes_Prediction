@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+
+# Test and tool caches
+.pytest_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# Secrets and local configuration: never commit these
+.env
+.env.*
+.streamlit/secrets.toml
+*.pem
+*.key
+
+# Server logs written by test and development runs
+reports/*_uvicorn.log
+reports/*_streamlit.log
+
+# Large, regenerable training artifacts (python src/phase4_train.py and src/phase5_tune.py).
+# models/final/ and models/best_model.joblib ARE tracked: the app and tests need them.
+models/phase4/
+models/phase5/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,12 @@
+# Tests and development. Includes the API requirements.
+# Browser tests also need:  python -m playwright install chromium
+-r requirements-api.txt
+httpx==0.28.1
+pytest==9.1.1
+pytest-cov==7.1.0
+playwright==1.63.0
+
+# Only needed to re-run the training and evaluation scripts in src/phase*.py
+matplotlib==3.11.2
+seaborn==0.13.2
+shap==0.54.1

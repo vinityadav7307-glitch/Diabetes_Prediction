@@ -1,0 +1,48 @@
+DIABETES RISK EXPLORER - REVIEW PACKAGE
+=======================================
+Educational project. NOT a medical device and NOT a diagnostic system. Its output is a statistical
+risk estimate from one public, partly synthetic dataset. It is not a diagnosis and has not been
+clinically validated.
+
+WHAT IS HERE
+  README.md, PROJECT_PROGRESS.md        overview, per-phase status, final test results
+  docs/                                 FINAL_REPORT, ARCHITECTURE, DEPLOYMENT, API (+ openapi.json)
+  app/  api/  src/  run_app.py          Streamlit app, FastAPI backend and middleware, shared code, launcher
+  models/final/                         deployed model + model_card.json (SHA-256 checked on load)
+  data/processed/                       cleaned data and the fixed train/validation/test splits
+  reports/                              phase 1-9 reports, metrics, figures, coverage report
+  tests/ pytest.ini                     299 automated tests (1 skips without models/best_model.joblib)
+  requirements*.txt  .gitignore  .gitattributes  .streamlit/   configuration (no secrets needed)
+  MANIFEST.txt                          every file with size and SHA-256
+
+NOT INCLUDED (and why)
+  data/raw/diabetes_dataset.csv   dataset source/redistribution terms are not documented; the cleaned
+                                  copy in data/processed/ lets everything run. See data/raw/README.md.
+  models/best_model.joblib        19 MB training-time copy of the model, left out to keep this file under
+                                  30 MB. The deployed model in models/final/ is included and is what the app,
+                                  API and tests use. Without it, one parity test is skipped (298 pass, 1 skipped)
+                                  and phases 6-7 need it: regenerate with python src/phase5_tune.py (about 15 min)
+  models/phase4/, models/phase5/  about 73 MB of regenerable intermediate models (python src/phase4_train.py,
+                                  python src/phase5_tune.py)
+  notebooks/                      7 executed teaching notebooks + README (run in order; 01-02 need the raw CSV, not included)
+  __pycache__, .pytest_cache, .coverage, logs, virtual environments, .env / secrets files
+  (no secrets exist in this project; none are needed)
+
+RUN IT (Python 3.12 or newer is required)
+  Linux/macOS:                          Windows (PowerShell):
+    python3 -m venv .venv                 py -3.13 -m venv .venv
+    source .venv/bin/activate             .venv\Scripts\Activate.ps1
+    pip install -r requirements.txt       pip install -r requirements.txt
+    python run_app.py --check             python run_app.py --check
+    python run_app.py                     python run_app.py
+  Then open http://localhost:8501
+
+RUN THE TESTS
+  pip install -r requirements-dev.txt
+  python -m playwright install chromium        (only for the browser tests)
+  python -m pytest tests -q                    (298 pass, 1 skipped, about 2 minutes)
+  python -m pytest tests -q -m "not live"      (skips servers and browser, about 50 seconds)
+
+OPTIONAL API (local only, no authentication or rate limiting - do not expose publicly)
+  pip install -r requirements-api.txt
+  python run_app.py --api                      (docs at http://localhost:8000/docs)
