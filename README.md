@@ -144,4 +144,6 @@ Re-running regenerates the model file and its checksum. Results may differ sligh
 
 ## Licence
 
-No licence has been chosen yet. Add a `LICENSE` file before publishing if you want others to reuse the code, and confirm the dataset's own terms first.
+The code in this repository is released under the [MIT License](LICENSE).
+This is an educational project and not a medical device. The dataset is not
+covered by this licence; see data/raw/README.md for its source and terms.
