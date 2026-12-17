@@ -1,149 +1,338 @@
 # Diabetes Risk Explorer
+### Diabetes Risk Prediction and Explainable AI Using Machine Learning
 
-An end-to-end machine learning project: from a raw, partly synthetic diabetes dataset to a calibrated risk-estimation model, a Streamlit dashboard and a tested, optional FastAPI backend.
+Diabetes Risk Explorer is an end-to-end machine learning project that estimates diabetes risk from eight routine health and demographic inputs. It combines a trained and calibrated machine learning model with an interactive Streamlit dashboard, model-performance visualizations, explainability outputs, and an optional FastAPI backend.
 
-> **Medical disclaimer.** This is an **educational project**. It is **not a medical device and not a diagnostic system**. The percentage it shows is a statistical estimate learned from one public dataset, not a diagnosis, and it cannot tell anyone whether they have or will develop diabetes. The model was never clinically validated. Do not use it to make health decisions. Anyone concerned about their health should talk to a qualified healthcare professional; diabetes is diagnosed with laboratory tests, not with this tool.
+> **Important medical disclaimer**
+>
+> This project is for educational and demonstration purposes only. It is not a medical device, is not a diagnostic system, and has not been clinically validated. Its output is a statistical estimate learned from one partly synthetic dataset; it is not a diagnosis and must not be used to make health or treatment decisions. Anyone concerned about their health should consult a qualified healthcare professional. Diabetes is diagnosed using appropriate clinical assessment and laboratory tests.
 
-## What it does
+---
 
-A user enters eight routine inputs (gender, age, hypertension, heart disease, smoking history, BMI, HbA1c and blood glucose). The app returns:
+## 1. Problem Statement
 
-- an estimated probability, shown as a range-safe value (for example `<0.1%` or `>99.9%`, never a false `0%` or `100%`)
-- a risk band: low, moderate, high or very high
-- the predicted class against a screening threshold chosen to catch about 90% of positive cases
-- warnings when an input is outside the range the model was trained on
-- reference ranges for each input, with plain-language limits of the estimate
+Diabetes is a major health concern, and understanding the factors associated with diabetes can support awareness and further study. The project explores how machine learning can learn patterns from health-related data and estimate the likelihood of a diabetes-positive outcome.
 
-Other pages cover the project story, model performance (confusion matrix, ROC, calibration, subgroups, explainability) and a data explorer.
+The goal is to build an accessible application that accepts selected health and demographic information, produces a probability-based risk estimate, and communicates model behaviour and limitations clearly.
 
-## Results at a glance
+## 2. Project Objectives
 
-Evaluated once on a held-out, original-only test set (14,420 rows, 1,272 positives) that was never used for tuning, feature selection or threshold choice.
+- Explore and understand the available diabetes dataset.
+- Clean and preprocess records before model development.
+- Prevent data leakage by separating original records into training, validation, and test sets.
+- Train and compare machine learning classification models.
+- Tune and calibrate the selected model.
+- Evaluate performance using metrics beyond accuracy.
+- Explain model behaviour through feature-importance and SHAP analyses.
+- Build an interactive Streamlit dashboard for risk estimation and model exploration.
+- Provide an optional locally run FastAPI prediction service.
 
-| Metric | Test set | 95% CI |
-|---|---:|---|
-| Recall (sensitivity) | 0.914 | 0.898 to 0.928 |
-| Specificity | 0.951 | 0.947 to 0.954 |
-| Precision | 0.642 | 0.621 to 0.663 |
-| F1 | 0.754 | 0.738 to 0.770 |
-| ROC-AUC | 0.988 | 0.986 to 0.989 |
-| PR-AUC | 0.925 | 0.916 to 0.935 |
-| Brier score | 0.0186 | 0.0169 to 0.0205 |
+## 3. Application Features
 
-At the chosen threshold the model found 1,162 of 1,272 positives and raised 649 false alarms among 13,148 negatives. Overall accuracy is 0.947, but because only 8.8% of the original data are positive, accuracy alone says little; that is why the model was selected on PR-AUC and calibration, not accuracy. These numbers describe this dataset only. They are not clinical accuracy.
+- **Risk estimation:** accepts eight input features and returns an estimated probability.
+- **Risk categories:** displays low, moderate, high, or very high risk bands.
+- **Prediction threshold:** shows the predicted class relative to the selected decision threshold.
+- **Input warnings:** flags values outside the model's observed training ranges.
+- **Model performance:** presents evaluation results and visualizations.
+- **Explainability:** includes feature-importance and SHAP-based analysis.
+- **Data exploration:** provides dataset-related charts and summaries.
+- **API support:** optional FastAPI endpoints for single and batch predictions.
 
-## Dataset
+### Model input features
 
-`data/raw/diabetes_dataset.csv` has 125,234 rows: 96,146 original records and 29,088 synthetic ones flagged by `is_synthetic`. Every synthetic row is a positive case, so `is_synthetic` is a label leak and is **never used as an input**. Original prevalence is 8.8%; the pooled file shows 30%, which is not realistic. See [`docs/FINAL_REPORT.md`](docs/FINAL_REPORT.md) for the full account.
+| Feature | Description |
+|---|---|
+| Gender | Gender category supported by the dataset |
+| Age | Age of the individual |
+| Hypertension | Whether hypertension is present |
+| Heart disease | Whether heart disease is present |
+| Smoking history | Recorded smoking-history category |
+| BMI | Body Mass Index |
+| HbA1c level | Recorded HbA1c measurement |
+| Blood glucose level | Recorded blood glucose measurement |
 
-> **Before you make the repository public:** the dataset's licence and origin are not documented in this project. Check that you are allowed to redistribute it. If not, remove `data/` from the repository (the deployed app needs `data/processed/diabetes_clean.csv` for the explorer page, so keep that one only if you may share it).
+The model supports the categories and numeric limits documented in `models/final/model_card.json`. Inputs accepted by the application are not necessarily equally reliable: values outside the training ranges may trigger warnings.
 
-## Method in brief
+## 4. Technology Stack
 
-1. **EDA and cleaning.** Dropped 18 `Other` gender rows (too few to model or evaluate) and 2,084 duplicate synthetic rows. Result: 123,132 rows.
-2. **Leak-free splitting.** Stratified 70/15/15 split of original rows only; synthetic rows form a separate training pool. Zero identical rows across splits.
-3. **Models.** Logistic regression, decision tree, random forest, gradient boosting and histogram gradient boosting, each trained on original-only and on original-plus-synthetic data (20 runs).
-4. **Tuning.** Randomised search with 5-fold stratified cross-validation, choosing by PR-AUC after calibration.
-5. **Selected model.** Random forest trained on original plus synthetic rows, isotonic calibration fitted on out-of-fold predictions for original rows, threshold fixed on validation data at the largest value giving recall of at least 0.90.
-6. **Evaluation.** One pass over the test set, with bootstrap confidence intervals, calibration, error analysis, age and gender subgroups, permutation importance and SHAP.
+| Area | Technologies |
+|---|---|
+| Programming language | Python |
+| Data handling | Pandas, NumPy |
+| Machine learning | Scikit-learn |
+| Model explainability | SHAP and feature-importance analysis |
+| Dashboard | Streamlit |
+| Backend API | FastAPI |
+| API validation | Pydantic |
+| Model persistence | Joblib |
+| Development and analysis | Jupyter Notebook |
+| Testing | Pytest |
 
-## Quick start
+## 5. Machine Learning Workflow
 
-Requires **Python 3.12 or newer** (`numpy 2.5` and `scipy 1.18` need it; the model was built with 3.13).
+The project follows an end-to-end workflow:
+
+1. **Data exploration:** inspect dataset structure, feature distributions, class balance, and relationships.
+2. **Data cleaning:** remove duplicate records and handle unsuitable records/categories as documented in the cleaning report.
+3. **Preprocessing:** prepare numerical and categorical features for model training.
+4. **Data splitting:** split original records into stratified training, validation, and test sets. Synthetic records are kept separate from the original-only evaluation data.
+5. **Model comparison:** compare multiple classification algorithms and training setups.
+6. **Hyperparameter tuning:** use cross-validation and randomized search to select model settings.
+7. **Calibration and threshold selection:** calibrate probability estimates and select the decision threshold using validation data.
+8. **Evaluation:** evaluate the selected model on the held-out original-only test set.
+9. **Explainability:** examine feature importance, SHAP summaries, and prediction-level explanations.
+10. **Deployment interface:** connect the saved model to the Streamlit application and optional API.
+
+See `docs/FINAL_REPORT.md`, `docs/ARCHITECTURE.md`, and the reports directory for the detailed methodology and supporting results.
+
+## 6. Model and Evaluation Results
+
+The saved model is a **RandomForestClassifier** using one-hot-encoded base features, with isotonic probability calibration. The model card identifies its version as `1.0.0`.
+
+The following results are reported for the held-out original-only test set:
+
+| Metric | Test result |
+|---|---:|
+| Accuracy | 94.74% |
+| Precision | 64.16% |
+| Recall (Sensitivity) | 91.35% |
+| Specificity | 95.06% |
+| F1-score | 75.38% |
+| ROC-AUC | 0.9878 |
+| PR-AUC | 0.9250 |
+| Brier score | 0.0186 |
+
+These values describe performance on this particular test dataset only. They must not be interpreted as clinical accuracy or as evidence of performance on a real-world population.
+
+## 7. Project Structure
+
+```text
+Diabetes_Prediction_Complete_Project/
+│
+├── app/
+│   ├── streamlit_app.py
+│   ├── ui.py
+│   └── views/
+│       ├── home.py
+│       ├── predict.py
+│       ├── performance.py
+│       ├── explorer.py
+│       ├── about.py
+│       └── project.py
+│
+├── api/
+│   ├── main.py
+│   ├── middleware.py
+│   └── export_openapi.py
+│
+├── data/
+│   ├── raw/
+│   └── processed/
+│
+├── models/
+│   └── final/
+│       ├── diabetes_risk_model.joblib
+│       └── model_card.json
+│
+├── notebooks/
+│   └── 01_data_exploration.ipynb ... 07_final_prediction_demo.ipynb
+│
+├── reports/
+│   ├── figures/
+│   └── evaluation and analysis reports
+│
+├── src/
+│   └── data processing, training, evaluation and inference scripts
+│
+├── tests/
+│
+├── docs/
+│   ├── API.md
+│   ├── ARCHITECTURE.md
+│   ├── DEPLOYMENT.md
+│   └── FINAL_REPORT.md
+│
+├── requirements.txt
+├── requirements-api.txt
+├── requirements-dev.txt
+├── requirements-notebooks.txt
+└── run_app.py
+```
+
+## 8. Installation and Setup
+
+### Prerequisites
+
+- Python 3.12 or newer (Python 3.13 is the model's recorded environment).
+- Git, if cloning the repository.
+- A code editor such as Visual Studio Code.
+
+### Step 1: Clone the repository
 
 ```bash
-git clone https://github.com/<your-username>/diabetes-risk-explorer.git
-cd diabetes-risk-explorer
+git clone <your-repository-url>
+cd Diabetes_Prediction_Complete_Project
+```
+
+Replace `<your-repository-url>` with your actual GitHub repository URL.
+
+### Step 2: Create a virtual environment
+
+**Windows (PowerShell):**
+
+```powershell
 python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
+.venv\Scripts\Activate.ps1
+```
+
+**Windows (Command Prompt):**
+
+```cmd
+python -m venv .venv
+.venv\Scripts\activate
+```
+
+**macOS / Linux:**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### Step 3: Install dependencies
+
+```bash
+python -m pip install --upgrade pip
 pip install -r requirements.txt
-
-python run_app.py --check          # verifies the environment and the model
-python run_app.py                  # opens the app on http://localhost:8501
 ```
 
-You can also run `streamlit run app/streamlit_app.py` directly.
+### Step 4: Check the project and model
 
-See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for how the pieces fit together.
-
-## Project layout
-
-```
-app/            Streamlit app (streamlit_app.py, ui.py, views/)
-api/            Optional FastAPI backend (local use only) and its middleware
-src/            Shared code (preprocessing, features, inference) and phase1..phase7 scripts
-models/final/   Deployed model + model_card.json (SHA-256 checked on load)
-models/         best_model.joblib (training-time object used by a parity test)
-notebooks/      Seven teaching notebooks (EDA to final prediction demo); see notebooks/README.md
-data/           raw/ (place the original CSV here; see data/raw/README.md) and processed/ (clean data and fixed splits)
-reports/        Reports, metrics, figures for every phase
-docs/           FINAL_REPORT.md, ARCHITECTURE.md, DEPLOYMENT.md, API.md, openapi.json
-tests/          272 automated tests
-```
-
-## Run the tests
+Run this command from the project root:
 
 ```bash
-pip install -r requirements-dev.txt
-python -m playwright install chromium     # only for the browser tests
-python -m pytest tests -q                 # all 272 tests, about 2 minutes
-python -m pytest tests -q -m "not live"   # skip real servers and browser (about 50 seconds)
+python run_app.py --check
 ```
 
-The suite covers input validation, edge cases, preprocessing and prediction consistency, the saved-model checksum, API behaviour, security checks, the Streamlit pages, and live servers driven by a headless browser. See [`reports/phase9_testing_report.md`](reports/phase9_testing_report.md).
-
-## Jupyter notebooks
-
-Seven educational notebooks in [`notebooks/`](notebooks/README.md) explain each stage: exploration, preprocessing, splitting and leakage prevention, model training, tuning, evaluation with SHAP, and a final prediction demo. They reuse the project's `src/` modules, check their results against the saved reports, and never modify the model or data.
+### Step 5: Start the Streamlit application
 
 ```bash
-pip install -r requirements-notebooks.txt
-jupyter lab                       # open notebooks/01_data_exploration.ipynb; run 01 to 07 in order
+python run_app.py
 ```
 
-Notebooks 1 and 2 need the raw CSV in `data/raw/`; the rest do not. Setup and run times: [`notebooks/README.md`](notebooks/README.md).
+Alternatively, run Streamlit directly:
 
-## Optional API (local only)
+```bash
+streamlit run app/streamlit_app.py
+```
+
+Open the local URL printed in the terminal (usually `http://localhost:8501`).
+
+## 9. Running the Optional FastAPI Backend
+
+The API is optional; the Streamlit application loads and uses the model directly.
+
+Install API dependencies:
 
 ```bash
 pip install -r requirements-api.txt
-python run_app.py --api            # API docs at http://localhost:8000/docs
 ```
 
-The API has input validation, a 64 KiB body limit and safe response headers, but **no authentication and no rate limiting**. It binds to `127.0.0.1` only. **Do not deploy it publicly** until you add both. Streamlit Community Cloud runs only the app, which calls the model directly and does not need the API. Details: [`docs/API.md`](docs/API.md).
-
-## Deploy
-
-Step-by-step instructions for GitHub and Streamlit Community Cloud, plus a list of errors you may hit and their fixes, are in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). Key points: main file `app/streamlit_app.py`, Python 3.12 or 3.13, no secrets required.
-
-## Reproduce the pipeline
-
-Each phase script reads the previous phase's outputs and writes its own. Run from the project root:
+Start the API locally:
 
 ```bash
-pip install -r requirements-dev.txt
-python src/phase1_eda.py
-python src/phase2_cleaning.py
-python src/phase3_split.py
-python src/phase4_train.py      # a few minutes
-python src/phase5_tune.py       # about 15 minutes
-python src/phase6_evaluate.py   # touches the test set exactly once
-python src/phase7_export.py     # writes models/final/
+python run_app.py --api
 ```
 
-Re-running regenerates the model file and its checksum. Results may differ slightly if library versions differ from `requirements.txt`; do not mix a model with a different scikit-learn release, because the app will warn or refuse to load it.
+Open the interactive API documentation at:
 
-## Known limitations
+```text
+http://127.0.0.1:8000/docs
+```
 
-- Trained on one public, partly synthetic dataset with imputation artefacts (23,714 BMI values equal 27.32). Results may not transfer to any real population.
-- Glucose appears to be non-fasting, which limits what the glucose input can mean clinically.
-- Predicted probabilities underestimate observed risk by about 2 to 5 points in the 5% to 40% range.
-- Wider uncertainty in small subgroups, for example children (11 positives in the test set). Recall varies by age band (0.83 to 0.94 for bands with enough positives).
-- Inputs outside the training range (age above 80, HbA1c outside 3.5 to 9.0, glucose outside 80 to 300) are accepted within hard limits but flagged as unreliable.
-- No clinical validation, no prospective testing, no fairness audit beyond age and gender.
+### Main API endpoints
 
-## Licence
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/` | Service information |
+| GET | `/health` | Service and model status |
+| GET | `/model-info` | Model schema, metrics, and limitations |
+| POST | `/predict` | Estimate risk for one input record |
+| POST | `/predict/batch` | Estimate risk for multiple records |
 
-The code in this repository is released under the [MIT License](LICENSE).
-This is an educational project and not a medical device. The dataset is not
-covered by this licence; see data/raw/README.md for its source and terms.
+**Security note:** the API does not include authentication or rate limiting. It is configured for local use and should not be exposed publicly without adding appropriate access controls and rate limiting.
+
+## 10. Jupyter Notebooks
+
+The project includes seven notebooks covering the main stages of the machine learning workflow:
+
+1. Data exploration
+2. Data preprocessing
+3. Feature engineering and data splitting
+4. Model training
+5. Hyperparameter tuning
+6. Model evaluation and explainability
+7. Final prediction demonstration
+
+Install notebook dependencies:
+
+```bash
+pip install -r requirements-notebooks.txt
+```
+
+Start Jupyter:
+
+```bash
+jupyter lab
+```
+
+Open the notebooks in the `notebooks/` directory and follow the sequence described in `notebooks/README.md`. The first two notebooks require the raw dataset; check the data instructions before running them.
+
+## 11. Deployment
+
+The Streamlit dashboard can be deployed using Streamlit Community Cloud.
+
+1. Push the project to a GitHub repository.
+2. Sign in to [Streamlit Community Cloud](https://share.streamlit.io/).
+3. Select **Create app** and connect the GitHub repository.
+4. Set the main file path to:
+
+   ```text
+   app/streamlit_app.py
+   ```
+
+5. Select Python 3.12 or 3.13 in the deployment settings.
+6. Deploy the application and test the pages and prediction workflow.
+
+Refer to [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) for the full deployment guide and checks.
+
+> Deployment has not been performed as part of this project package. A live application URL should only be added here after the app has actually been deployed and tested.
+
+## 12. Important Limitations
+
+- The model was developed using one partly synthetic dataset; its results may not generalize to other populations.
+- The dataset contains known data-quality and imputation artefacts.
+- The blood glucose measurements appear to be non-fasting, limiting their clinical interpretation.
+- Predicted probabilities have documented calibration limitations.
+- Performance varies across age groups and smaller subgroups.
+- The model supports only the gender categories recorded in its input schema.
+- The system has not undergone clinical validation or prospective testing.
+
+For the complete limitations and model details, refer to `models/final/model_card.json` and `docs/FINAL_REPORT.md`.
+
+## 13. Responsible Use
+
+This project demonstrates machine learning, model evaluation, explainability, and application development. It should be used for academic learning and demonstration only. It must not replace professional medical advice, laboratory testing, diagnosis, or treatment.
+
+## 14. License and Dataset
+
+No project license is specified in the supplied project files. Add a suitable `LICENSE` file if you intend to publish or permit reuse of the code.
+
+The dataset's original source and redistribution terms are not documented in the project. Before making the repository public, verify that you have permission to redistribute the dataset. If permission is unclear, do not publish the raw dataset; follow the project's deployment guide for the files required by the application.
+
+---
+
+**Project:** Diabetes Risk Explorer  
+**Domain:** Machine Learning | Healthcare Analytics | Explainable AI  
+**Interface:** Streamlit  
+**Optional Backend:** FastAPI
